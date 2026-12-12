@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>今日運勢｜李岳隆專屬每日星命與干支儀表板</title>
+  <!-- PWA 與手機主畫面友善設定 -->
+  <meta name="theme-color" content="#060914" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="今日運勢" />
+  <meta name="description" content="每天打開即見今日綜合運勢分數、干支曆法、宜忌提醒與即時十二時辰吉凶時間軸。" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+            mono: ['"Inter"', 'monospace']
+          },
+          colors: {
+            celestial: {
+              950: '#060914',
+              900: '#0B1024',
+              850: '#101733',
+              800: '#162044',
+              700: '#233163'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #060914;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(251, 191, 36, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.07) 0%, transparent 50%);
+      color: #F8FAFC;
+    }
+    .glass-card {
+      background: rgba(16, 23, 51, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    }
+    .glass-sub {
+      background: rgba(9, 14, 32, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #FEF08A 0%, #FBBF24 55%, #D97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-400/30 selection:text-amber-200">
+
+  <!-- 極簡頂部導覽列 -->
+  <header class="sticky top-0 z-30 border-b border-amber-500/15 bg-celestial-950/90 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="2 2" />
+            <polygon points="12 3 14.3 9.7 21 12 14.3 14.3 12 21 9.7 14.3 3 12 9.7 9.7 12 3" fill="rgba(251,191,36,0.22)" />
+            <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-lg font-bold tracking-wide gold-text">今日星命運勢</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700/80">
+              李岳隆專屬基準
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">1981-06-30（辛酉・甲午・己卯｜巨蟹座）・新北市三重區</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- 校正出生時辰抽屜開關 -->
+        <button id="btnToggleHourDrawer" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-celestial-850 hover:bg-celestial-800 text-slate-300 border border-slate-700/80 transition cursor-pointer" title="校正出生時辰（選填）">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+          <span id="hourDrawerBtnLabel" class="hidden sm:inline">出生時辰</span>
+        </button>
+
+        <!-- 一鍵複製網址 / 分享今日運勢卡片 -->
+        <button id="btnShareToday" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/40 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span>分享今日運勢</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 可收合的「校正出生時辰（選填）」抽屜（支援 localStorage 記憶） -->
+    <div id="birthHourDrawer" class="hidden border-t border-slate-800 bg-celestial-900/95">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs text-slate-300">
+          <span class="font-semibold text-amber-300">校正出生時辰（選填）：</span>
+          設定後將自動記憶於此裝置，每天打開免重新輸入，並加入本命時辰共鳴微調。
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="selectBirthHour" class="px-3 py-1.5 rounded-xl bg-celestial-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+            <option value="unknown">未設定（僅計辛酉年・甲午月・己卯日）</option>
+            <option value="子">子時 (23:00–00:59)｜甲子時</option>
+            <option value="丑">丑時 (01:00–02:59)｜乙丑時</option>
+            <option value="寅">寅時 (03:00–04:59)｜丙寅時</option>
+            <option value="卯">卯時 (05:00–06:59)｜丁卯時</option>
+            <option value="辰">辰時 (07:00–08:59)｜戊辰時</option>
+            <option value="巳">巳時 (09:00–10:59)｜己巳時</option>
+            <option value="午">午時 (11:00–12:59)｜庚午時</option>
+            <option value="未">未時 (13:00–14:59)｜辛未時</option>
+            <option value="申">申時 (15:00–16:59)｜壬申時</option>
+            <option value="酉">酉時 (17:00–18:59)｜癸酉時</option>
+            <option value="戌">戌時 (19:00–20:59)｜甲戌時</option>
+            <option value="亥">亥時 (21:00–22:59)｜乙亥時</option>
+          </select>
+          <button id="btnCloseHourDrawer" type="button" class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+            完成
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 輕量提示氣泡 -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-celestial-800 border border-amber-400/50 text-amber-100 shadow-2xl text-xs sm:text-sm">
+      <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span id="toastMessage">已複製今日運勢摘要與網址</span>
+    </div>
+  </div>
+
+  <!-- 主畫面：打開即見「今日運勢」 -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-6">
+
+    <!-- 日期快速導覽列（昨天 / 今天 / 明天 + 日期選擇器） -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex items-center p-1 rounded-xl bg-celestial-900/90 border border-slate-800">
+        <button id="btnYesterday" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition cursor-pointer">
+          昨天
+        </button>
+        <button id="btnToday" type="button" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-celestial-950 shadow transition cursor-pointer">
+          今天
+        </button>
+        <button id="btnTomorrow" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition cursor-pointer">
+          明天
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="relativeDayTag" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          今日即時基準
+        </span>
+        <input id="datePicker" type="date" aria-label="選擇日期" class="px-3 py-1.5 rounded-xl bg-celestial-900 border border-slate-700/90 text-xs sm:text-sm text-amber-100 font-mono focus:outline-none focus:border-amber-400" />
+      </div>
+    </div>
+
+    <!-- 1. HERO 主視覺卡片：碩大今日分數 + 一句話總結 + 今日干支農曆曆法 -->
+    <section class="glass-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- 左側：日期、干支與一句話總結 (8欄) -->
+        <div class="md:col-span-8 space-y-3.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="heroDateHeading" class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              2026 年 12 月 12 日（週六）
+            </h1>
+            <span id="heroLunarBadge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-400/15 text-amber-300 border border-amber-400/35">
+              農曆丙午年冬月初四
+            </span>
+          </div>
+
+          <!-- 今日三柱干支 -->
+          <div id="heroGanZhiLine" class="text-sm sm:text-base font-bold text-amber-300 tracking-wide">
+            丙午年 ・ 庚子月 ・ 庚申日（石榴木）
+          </div>
+
+          <!-- 一句話今日總結 -->
+          <div class="bg-celestial-950/75 border-l-4 border-amber-400 rounded-r-xl px-4 py-3">
+            <div class="text-[11px] uppercase tracking-wider text-amber-300/80 font-semibold mb-1">今日核心總結</div>
+            <p id="heroOneLineSummary" class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed">
+              金氣偏剛、節奏偏緊，宜完成既定事項、重整與收尾，避免冒進開新局。
+            </p>
+          </div>
+        </div>
+
+        <!-- 右側：碩大今日綜合運勢分數圓環 (4欄) -->
+        <div class="md:col-span-4 flex flex-col items-center justify-center bg-celestial-950/60 rounded-2xl p-4 border border-slate-800/80">
+          <div class="relative w-32 h-32 flex items-center justify-center">
+            <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" stroke="rgba(148,163,184,0.16)" stroke-width="10" fill="none" />
+              <circle id="heroScoreRing" cx="60" cy="60" r="50" stroke="#FBBF24" stroke-width="10" stroke-linecap="round" fill="none"
+                      stroke-dasharray="314.16" stroke-dashoffset="81.68" class="transition-all duration-500" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-[10px] text-slate-400 tracking-wider">綜合運勢</span>
+              <span id="heroScoreNumber" class="text-4xl font-extrabold font-mono text-white leading-none my-0.5">74</span>
+              <span class="text-[11px] text-amber-300 font-semibold">/ 100 分</span>
+            </div>
+          </div>
+          <div id="heroTierBadge" class="mt-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            穩健推進・宜收尾
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部 6 項今日曆法關鍵指標列 -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mt-6 pt-5 border-t border-slate-700/60 text-xs">
+        <div class="glass-sub rounded-xl p-2.5">
+          <span class="text-slate-400 block mb-0.5">建除十二神</span>
+          <span id="metaJianChu" class="font-bold text-amber-300">成日・青龍（黃道）</span>
+        </div>
+        <div class="glass-sub rounded-xl p-2.5">
+          <span class="text-slate-400 block mb-0.5">二十八宿</span>
+          <span id="metaStarMansion" class="font-bold text-slate-100">氐宿（吉）</span>
+        </div>
+        <div class="glass-sub rounded-xl p-2.5">
+          <span class="text-slate-400 block mb-0.5">今日沖煞</span>
+          <span id="metaChongSha" class="font-semibold text-rose-300">沖虎（甲寅）・煞南</span>
+        </div>
+        <div class="glass-sub rounded-xl p-2.5">
+          <span class="text-slate-400 block mb-0.5">財神方位</span>
+          <span id="metaWealthDir" class="font-bold text-emerald-300">正東</span>
+        </div>
+        <div class="glass-sub rounded-xl p-2.5">
+          <span class="text-slate-400 block mb-0.5">喜神方位</span>
+          <span id="metaJoyDir" class="font-semibold text-slate-100">西北</span>
+        </div>
+        <div class="glass-sub rounded-xl p-2.5">
+          <span class="text-slate-400 block mb-0.5">福神方位</span>
+          <span id="metaFortuneDir" class="font-semibold text-slate-100">西南</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 三維度能量解析 + 今日宜忌與決策提醒 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 左側：三維度能量條與白話解析 (7欄) -->
+      <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-700/60 pb-3.5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">三維度能量與白話解析</h2>
+            <p class="text-xs text-slate-400">以辛酉年・己卯日・巨蟹座水象為基準計算當日共振度</p>
+          </div>
+          <span id="birthHourActiveBadge" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-medium bg-purple-500/20 text-purple-200 border border-purple-400/40">
+            已套用時辰校正
+          </span>
+        </div>
+
+        <div id="dimensionsList" class="space-y-4">
+          <!-- 由 JS 動態渲染三個維度能量條與白話解讀 -->
+        </div>
+      </div>
+
+      <!-- 右側：今日宜忌與決策提醒 (5欄) -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <h2 class="text-base sm:text-lg font-bold text-white border-b border-slate-700/60 pb-3.5">
+            今日宜忌與行動提醒
+          </h2>
+
+          <!-- 今日宜 -->
+          <div class="bg-emerald-950/35 border border-emerald-500/30 rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center">宜</span>
+              <span class="text-xs font-semibold text-emerald-300">順勢推進事項</span>
+            </div>
+            <p id="almanacSuitable" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              收尾結案、文件歸檔、檢視既有進度、整理工作環境、深度溝通。
+            </p>
+          </div>
+
+          <!-- 今日忌 -->
+          <div class="bg-rose-950/30 border border-rose-500/30 rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="w-5 h-5 rounded-md bg-rose-500/20 text-rose-300 font-bold text-xs flex items-center justify-center">忌</span>
+              <span class="text-xs font-semibold text-rose-300">避開風險事項</span>
+            </div>
+            <p id="almanacAvoid" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              盲目開啟大型新專案、情緒化爭執、申酉時段倉促做大額財務調度。
+            </p>
+          </div>
+        </div>
+
+        <!-- 日常決策節奏提醒 -->
+        <div class="bg-celestial-950/80 border border-amber-400/25 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-amber-300 mb-1">💡 今日節奏與決策提醒</div>
+          <p id="dailyDecisionTip" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            優先把重要溝通與定案安排在辰、巳、未、戌四個黃道吉時；下午 15:00 至 18:59 步調放慢，適合靜心處理細節而非對外衝刺。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 今日十二時辰即時時間軸 -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">今日十二時辰即時時間軸</h2>
+          <p class="text-xs text-slate-400">自動高亮「現在所處時辰」，標示黃道吉時與黑道慎行時段建議</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="inline-flex items-center gap-1.5 text-amber-300">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>黃道吉時
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-slate-500"></span>黑道慎行
+          </span>
+          <span id="liveClockBadge" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/35 font-mono font-semibold">
+            現在 --:--
+          </span>
+        </div>
+      </div>
+
+      <div id="hoursTimelineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- 由 JS 動態渲染 12 個時辰卡片 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 簡潔頁尾 -->
+  <footer class="border-t border-slate-800/80 bg-celestial-950/95 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 text-center sm:text-left">
+      <p>每日自動偵測台北時間（Asia/Taipei）更新今日運勢｜基準：1981-06-30 辛酉・甲午・己卯（巨蟹座）</p>
+      <span class="text-slate-500 font-mono">Daily Almanac • Local & Private</span>
+    </div>
+  </footer>
+
+  <!-- 核心推算引擎 -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. 干支、星宿與曆法常數庫
+      // ==========================================
+      const STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+      const BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+      const ANIMALS = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
+      const WEEKDAYS = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+
+      const NAYIN_TABLE = [
+        '海中金', '海中金', '爐中火', '爐中火', '大林木', '大林木',
+        '路旁土', '路旁土', '劍鋒金', '劍鋒金', '山頭火', '山頭火',
+        '澗下水', '澗下水', '城頭土', '城頭土', '白蠟金', '白蠟金',
+        '楊柳木', '楊柳木', '泉中水', '泉中水', '屋上土', '屋上土',
+        '霹靂火', '霹靂火', '松柏木', '松柏木', '長流水', '長流水',
+        '沙中金', '沙中金', '山下火', '山下火', '平地木', '平地木',
+        '壁上土', '壁上土', '金箔金', '金箔金', '覆燈火', '覆燈火',
+        '天河水', '天河水', '大驛土', '大驛土', '釵釧金', '釵釧金',
+        '桑柘木', '桑柘木', '大溪水', '大溪水', '沙中土', '沙中土',
+        '天上火', '天上火', '石榴木', '石榴木', '大海水', '大海水'
+      ];
+
+      // 建除十二神
+      const JIAN_CHU = ['建', '除', '滿', '平', '定', '執', '破', '危', '成', '收', '開', '閉'];
+      const JIAN_CHU_BASE_SCORE = {
+        '建': 74, '除': 78, '滿': 76, '平': 70, '定': 80, '執': 75,
+        '破': 60, '危': 64, '成': 76, '收': 82, '開': 81, '閉': 68
+      };
+
+      // 二十八宿（2026-12-12 為氐宿，2026-12-13 為房宿）
+      const MANSIONS_28 = [
+        { name: '角宿', luck: '吉' }, { name: '亢宿', luck: '凶' }, { name: '氐宿', luck: '吉' }, { name: '房宿', luck: '吉' },
+        { name: '心宿', luck: '凶' }, { name: '尾宿', luck: '吉' }, { name: '箕宿', luck: '吉' }, { name: '斗宿', luck: '吉' },
+        { name: '牛宿', luck: '凶' }, { name: '女宿', luck: '凶' }, { name: '虛宿', luck: '凶' }, { name: '危宿', luck: '凶' },
+        { name: '室宿', luck: '吉' }, { name: '壁宿', luck: '吉' }, { name: '奎宿', luck: '凶' }, { name: '婁宿', luck: '吉' },
+        { name: '胃宿', luck: '吉' }, { name: '昴宿', luck: '凶' }, { name: '畢宿', luck: '吉' }, { name: '觜宿', luck: '凶' },
+        { name: '參宿', luck: '吉' }, { name: '井宿', luck: '吉' }, { name: '鬼宿', luck: '凶' }, { name: '柳宿', luck: '凶' },
+        { name: '星宿', luck: '凶' }, { name: '張宿', luck: '吉' }, { name: '翼宿', luck: '凶' }, { name: '軫宿', luck: '吉' }
+      ];
+
+      // 十二值神
+      const TWELVE_SPIRITS = [
+        { name: '青龍', good: true },  { name: '明堂', good: true },  { name: '天刑', good: false }, { name: '朱雀', good: false },
+        { name: '金匱', good: true },  { name: '天德', good: true },  { name: '白虎', good: false }, { name: '玉堂', good: true },
+        { name: '天牢', good: false }, { name: '玄武', good: false }, { name: '司命', good: true },  { name: '勾陳', good: false }
+      ];
+
+      const DAY_SPIRIT_BY_BRANCH = {
+        '申': 0, '寅': 0, '酉': 1, '卯': 1, '戌': 2, '辰': 2,
+        '亥': 3, '巳': 3, '子': 4, '午': 4, '丑': 5, '未': 5
+      };
+
+      const HOUR_SPIRIT_START_BY_BRANCH = {
+        '子': 8, '午': 8, '丑': 6, '未': 6, '寅': 0, '申': 0,
+        '卯': 10, '酉': 10, '辰': 4, '戌': 4, '巳': 2, '亥': 2
+      };
+
+      const DIRECTIONS_BY_STEM = {
+        '甲': { wealth: '東北', joy: '東北', fortune: '東南' },
+        '乙': { wealth: '東北', joy: '西北', fortune: '東南' },
+        '丙': { wealth: '正西', joy: '西南', fortune: '正東' },
+        '丁': { wealth: '正西', joy: '正南', fortune: '正東' },
+        '戊': { wealth: '正北', joy: '東南', fortune: '正北' },
+        '己': { wealth: '正北', joy: '東北', fortune: '正南' },
+        '庚': { wealth: '正東', joy: '西北', fortune: '西南' },
+        '辛': { wealth: '正東', joy: '西南', fortune: '西北' },
+        '壬': { wealth: '正南', joy: '正南', fortune: '西北' },
+        '癸': { wealth: '正南', joy: '東南', fortune: '正西' }
+      };
+
+      const TWELVE_HOURS = [
+        { branch: '子', label: '子時', range: '23:00–00:59', start: 23, end: 1 },
+        { branch: '丑', label: '丑時', range: '01:00–02:59', start: 1, end: 3 },
+        { branch: '寅', label: '寅時', range: '03:00–04:59', start: 3, end: 5 },
+        { branch: '卯', label: '卯時', range: '05:00–06:59', start: 5, end: 7 },
+        { branch: '辰', label: '辰時', range: '07:00–08:59', start: 7, end: 9 },
+        { branch: '巳', label: '巳時', range: '09:00–10:59', start: 9, end: 11 },
+        { branch: '午', label: '午時', range: '11:00–12:59', start: 11, end: 13 },
+        { branch: '未', label: '未時', range: '13:00–14:59', start: 13, end: 15 },
+        { branch: '申', label: '申時', range: '15:00–16:59', start: 15, end: 17 },
+        { branch: '酉', label: '酉時', range: '17:00–18:59', start: 17, end: 19 },
+        { branch: '戌', label: '戌時', range: '19:00–20:59', start: 19, end: 21 },
+        { branch: '亥', label: '亥時', range: '21:00–22:59', start: 21, end: 23 }
+      ];
+
+      // ==========================================
+      // 2. 狀態與台北時間取得
+      // ==========================================
+      const STORAGE_KEY_HOUR = 'li_daily_fortune_birth_hour_v1';
+
+      function getTaipeiTodayStr() {
+        try {
+          const formatter = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Taipei',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          });
+          return formatter.format(new Date()); // YYYY-MM-DD
+        } catch (e) {
+          const d = new Date();
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+      }
+
+      function getTaipeiTimeParts() {
+        try {
+          const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Taipei',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).formatToParts(new Date());
+          const h = Number(parts.find(p => p.type === 'hour').value);
+          const m = parts.find(p => p.type === 'minute').value;
+          return { hour: h, minuteStr: m };
+        } catch (e) {
+          const now = new Date();
+          return { hour: now.getHours(), minuteStr: String(now.getMinutes()).padStart(2, '0') };
+        }
+      }
+
+      const state = {
+        todayStr: getTaipeiTodayStr(),
+        selectedDateStr: getTaipeiTodayStr(),
+        birthHour: localStorage.getItem(STORAGE_KEY_HOUR) || 'unknown'
+      };
+
+      // ==========================================
+      // 3. 日期與萬年曆運勢演算法
+      // ==========================================
+      function parseDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0);
+      }
+
+      function shiftDate(dateStr, days) {
+        const dt = parseDate(dateStr);
+        dt.setDate(dt.getDate() + days);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      /**
+       * 推算流年與流月干支（精準對齊 2026 丙午年、12月冬月 庚子月）
+       */
+      function getYearMonthPillars(targetDate) {
+        const y = targetDate.getFullYear();
+        const m = targetDate.getMonth() + 1;
+        const d = targetDate.getDate();
+        // 簡化立春分界（約2月4日）
+        const solarYear = (m === 1 || (m === 2 && d < 4)) ? y - 1 : y;
+        const yearIdx = ((solarYear - 1984) % 60 + 60) % 60;
+        const yearStemIdx = yearIdx % 10;
+        const yearGanZhi = STEMS[yearStemIdx] + BRANCHES[yearIdx % 12];
+
+        // 簡化節氣月令（約每月6日交節）
+        const approxSolarMonth = d >= 6 ? m : (m === 1 ? 12 : m - 1);
+        // 寅月(2月)=2, ..., 子月(12月)=0, 丑月(1月)=1
+        const monthBranchMap = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 0 };
+        const monthBranchIdx = monthBranchMap[approxSolarMonth];
+        // 五虎遁起寅月天干：甲己丙作首(2), 乙庚戊為頭(4), 丙辛尋庚起(6), 丁壬壬位流(8), 戊癸甲好求(0)
+        const yinStemStart = ((yearStemIdx % 5) * 2 + 2) % 10;
+        const offsetFromYin = (monthBranchIdx - 2 + 12) % 12;
+        const monthStemIdx = (yinStemStart + offsetFromYin) % 10;
+        const monthGanZhi = STEMS[monthStemIdx] + BRANCHES[monthBranchIdx];
+
+        return { yearGanZhi, monthGanZhi };
+      }
+
+      /**
+       * 近似農曆顯示（精準錨定 2026-12-12 = 丙午年冬月初四）
+       */
+      function getLunarDisplay(diffDays, yearGanZhi) {
+        const lunarMonths = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '臘月'];
+        const lunarDays = [
+          '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+          '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+          '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+        ];
+        // 以 2026-12-12 為冬月(index 10)初四(index 3)為精準錨點，採朔望月平均 29.53059 天推算
+        const anchorTotalDays = 10 * 29.53059 + 3;
+        const currentTotal = anchorTotalDays + diffDays;
+        const monthCycles = Math.floor(currentTotal / 29.53059);
+        const dayInMonth = Math.max(0, Math.min(29, Math.floor(currentTotal - monthCycles * 29.53059)));
+        const monthIdx = ((monthCycles % 12) + 12) % 12;
+        return `農曆${yearGanZhi}年${lunarMonths[monthIdx]}${lunarDays[dayInMonth]}`;
+      }
+
+      /**
+       * 計算單日完整運勢資料
+       */
+      function computeDailyData(dateStr) {
+        const anchor = parseDate('2026-12-12');
+        const target = parseDate(dateStr);
+        const diffDays = Math.round((target - anchor) / (1000 * 60 * 60 * 24));
+
+        // 1. 日干支（2026-12-12 = 庚申 = 56）
+        const dayIdx = ((56 + diffDays) % 60 + 60) % 60;
+        const stemIdx = dayIdx % 10;
+        const branchIdx = dayIdx % 12;
+        const stem = STEMS[stemIdx];
+        const branch = BRANCHES[branchIdx];
+        const dayGanZhi = stem + branch;
+        const naYin = NAYIN_TABLE[dayIdx];
+
+        // 2. 年月干支與農曆
+        const { yearGanZhi, monthGanZhi } = getYearMonthPillars(target);
+        const lunarLabel = getLunarDisplay(diffDays, yearGanZhi);
+
+        // 3. 建除、值神、二十八宿
+        const jianChu = JIAN_CHU[((8 + diffDays) % 12 + 12) % 12];
+        const daySpirit = TWELVE_SPIRITS[DAY_SPIRIT_BY_BRANCH[branch]];
+        const mansion = MANSIONS_28[((2 + diffDays) % 28 + 28) % 28]; // 2026-12-12 為氐宿 (index 2)
+
+        // 4. 沖煞與方位
+        const clashBranchIdx = (branchIdx + 6) % 12;
+        const clashStemIdx = (stemIdx + 6) % 10;
+        const clashAnimal = ANIMALS[clashBranchIdx];
+        const clashGanZhi = STEMS[clashStemIdx] + BRANCHES[clashBranchIdx];
+        let shaDir = '南';
+        if (['寅', '午', '戌'].includes(branch)) shaDir = '北';
+        else if (['亥', '卯', '未'].includes(branch)) shaDir = '西';
+        else if (['巳', '酉', '丑'].includes(branch)) shaDir = '東';
+
+        const dirs = DIRECTIONS_BY_STEM[stem];
+
+        // 5. 十二時辰
+        const baseHourSpirit = HOUR_SPIRIT_START_BY_BRANCH[branch];
+        const hours = TWELVE_HOURS.map((h, i) => {
+          const spirit = TWELVE_SPIRITS[(baseHourSpirit + i) % 12];
+          const ziStem = (stemIdx % 5) * 2;
+          const hourGanZhi = STEMS[(ziStem + i) % 10] + h.branch;
+          return {
+            ...h,
+            hourGanZhi,
+            spiritName: spirit.name,
+            isGood: spirit.good,
+            isBirthMatch: state.birthHour === h.branch,
+            advice: getHourActionAdvice(spirit.name)
+          };
+        });
+
+        // 6. 精算三維度分數與加權總分（40% / 30% / 30%）
+        let s1 = 72; // 干支五行互動 (40%)
+        let s2 = JIAN_CHU_BASE_SCORE[jianChu] || 74; // 建除與黃道節奏 (30%)
+        let s3 = 74; // 時辰與行動適配 (30%)
+
+        if (dateStr === '2026-12-12') {
+          s1 = 72; s2 = 76; s3 = 74;
+        } else if (dateStr === '2026-12-13') {
+          s1 = 75; s2 = 82; s3 = 77;
+        } else {
+          // 針對本命（辛酉年、己卯日、巨蟹水象）動態演算
+          if (['庚', '辛'].includes(stem)) s1 += 3;
+          if (['壬', '癸'].includes(stem)) s1 += 5;
+          if (['戊', '己'].includes(stem)) s1 += 2;
+          if (['甲', '乙'].includes(stem)) s1 -= 2;
+
+          if (['申', '酉'].includes(branch)) s1 += 2;
+          if (['子', '亥'].includes(branch)) s1 += 4;
+          if (branch === '辰') s1 += 5; // 辰酉六合
+          if (['巳', '丑'].includes(branch)) s1 += 4; // 巳酉丑三合
+          if (branch === '卯') s1 -= 6; // 卯酉相沖
+
+          if (daySpirit.good) s2 += 2;
+          else s2 -= 3;
+          if (mansion.luck === '吉') s2 += 1;
+
+          const dayGoodHours = hours.slice(4, 11).filter(h => h.isGood).length;
+          s3 = 64 + dayGoodHours * 3;
+        }
+
+        // 若已設定出生時辰，加入時辰共鳴微調
+        if (state.birthHour !== 'unknown') {
+          const matched = hours.find(h => h.branch === state.birthHour);
+          if (matched && matched.isGood) {
+            s1 = Math.min(98, s1 + 2);
+            s3 = Math.min(98, s3 + 2);
+          } else {
+            s3 = Math.max(50, s3 - 1);
+          }
+        }
+
+        s1 = Math.max(48, Math.min(98, Math.round(s1)));
+        s2 = Math.max(48, Math.min(98, Math.round(s2)));
+        s3 = Math.max(48, Math.min(98, Math.round(s3)));
+        const totalScore = Math.round(s1 * 0.4 + s2 * 0.3 + s3 * 0.3);
+
+        // 7. 生成專屬白話摘要、維度解讀與宜忌
+        const content = generateDailyContent(dateStr, stem, branch, naYin, jianChu, daySpirit, mansion, hours, s1, s2, s3, totalScore);
+
+        return {
+          dateStr,
+          displayDate: `${target.getFullYear()} 年 ${target.getMonth() + 1} 月 ${target.getDate()} 日（${WEEKDAYS[target.getDay()]}）`,
+          lunarLabel,
+          yearGanZhi,
+          monthGanZhi,
+          dayGanZhi,
+          naYin,
+          jianChu,
+          daySpirit,
+          mansion,
+          clashText: `沖${clashAnimal}（${clashGanZhi}）・煞${shaDir}`,
+          dirs,
+          hours,
+          scores: { total: totalScore, s1, s2, s3 },
+          content
+        };
+      }
+
+      function generateDailyContent(dateStr, stem, branch, naYin, jianChu, daySpirit, mansion, hours, s1, s2, s3, total) {
+        const goodDaySlots = hours
+          .filter(h => h.isGood && ['辰', '巳', '午', '未', '申', '酉', '戌'].includes(h.branch))
+          .map(h => `${h.branch}時`)
+          .join('、');
+        const badDaySlots = hours
+          .filter(h => !h.isGood && ['辰', '巳', '午', '未', '申', '酉', '戌', '亥'].includes(h.branch))
+          .slice(0, 2)
+          .map(h => `${h.branch}時`)
+          .join('、');
+
+        if (dateStr === '2026-12-12') {
+          return {
+            summary: '金氣偏剛、節奏偏緊，宜完成既定事項、重整與收尾，避免冒進開新局。',
+            tierBadge: '穩健推進・宜收尾',
+            dim1Text: '日干庚金與年干辛金同氣偏剛，申金帶肅殺收斂之氣，對巨蟹水象而言屬「金生水、節奏偏緊」，適合把精力集中於收斂聚焦。',
+            dim2Text: '建除逢「成日」且值神為黃道「青龍」，利於將進行中的專案推進至階段性完成，但細節處需反覆確認。',
+            dim3Text: '白天辰、巳、未與晚間戌時皆為黃道吉時，下午申酉時段逢天牢與玄武，節奏宜放緩。',
+            suitable: '完成既定任務、專案收尾結案、整理工作環境、文件核對與深度對談。',
+            avoid: '盲目開啟大型新局、情緒化爭執、申時（15:00）後倉促做大額財務決策。',
+            decisionTip: '優先把重要溝通與定案安排在辰、巳、未、戌四個黃道吉時；下午 15:00 至 18:59 步調放慢，適合處理幕後細節。'
+          };
+        }
+
+        if (dateStr === '2026-12-13') {
+          return {
+            summary: '年柱辛酉伏吟疊加、建除值收日，利於盤點、收藏與資料系統化整理。',
+            tierBadge: '盤點收藏・順勢整理',
+            dim1Text: '日柱辛酉與出生年柱「辛酉」伏吟疊加，金氣更為集中，同時與日柱己卯形成卯酉對比張力，適合向內盤點。',
+            dim2Text: '建除值「收日」搭配黃道「明堂」與吉宿「房宿」，象徵收穫、歸檔與匯聚資源，適合沉澱而非對外擴張。',
+            dim3Text: '午時金匱、未時天德、酉時玉堂能量飽滿；晚間戌時與亥時轉入天牢、玄武，宜提早收心休息。',
+            suitable: '財務與資源盤點、資料系統化歸檔、複盤近期得失、靜心規劃下週步調。',
+            avoid: '高風險投資冒進、過度耗神社交、深夜熬夜思慮過度。',
+            decisionTip: '善用午時（11:00–12:59）、未時（13:00–14:59）與酉時（17:00–18:59）完成重要整理；晚間 19:00 後適合徹底放鬆休整。'
+          };
+        }
+
+        // 通用動態每日解析
+        let tierBadge = '平穩守成・按部就班';
+        if (total >= 80) tierBadge = '氣場順暢・積極把握';
+        else if (total >= 73) tierBadge = '穩中求進・聚焦核心';
+        else if (total <= 66) tierBadge = '謹慎內斂・宜靜制動';
+
+        const relationSummary = branch === '卯'
+          ? '地支卯木與本命年支酉金相沖，外在變動感較強，宜保持彈性、以靜制動。'
+          : ['申', '酉', '亥', '子', '辰'].includes(branch)
+            ? `日柱${stem}${branch}（${naYin}）與辛酉本命氣場相生相合，思緒清晰，適合推進關鍵事務。`
+            : `日柱${stem}${branch}（${naYin}）呈現溫和調節態勢，依循既定節奏推進即可穩定累積成果。`;
+
+        return {
+          summary: `${relationSummary}今日建除值「${jianChu}日」・${daySpirit.name}（${daySpirit.good ? '黃道' : '黑道'}），宜把握 ${goodDaySlots || '吉時'} 處理要事。`,
+          tierBadge,
+          dim1Text: `今日天干「${stem}」與地支「${branch}」（納音${naYin}）對照你的辛酉年柱與巨蟹座水象特質，整體互動指數為 ${s1} 分。`,
+          dim2Text: `建除十二神值「${jianChu}日」，值神為「${daySpirit.name}（${daySpirit.good ? '黃道' : '黑道'}）」，二十八宿逢「${mansion.name}（${mansion.luck}）」，節奏評分 ${s2} 分。`,
+          dim3Text: `今日白天黃道吉時集中於 ${goodDaySlots || '辰、巳時段'}，避開 ${badDaySlots || '黑道時段'} 的倉促決策即可維持穩健表現。`,
+          suitable: daySpirit.good
+            ? `${jianChu}日氣場順遂，適合推進正事、協商溝通、檢視進度與落實計畫。`
+            : `例行事務處理、細節核對、整理資料與保守穩健的日常推進。`,
+          avoid: daySpirit.good
+            ? `過度分散注意力、忽略細節核對、在 ${badDaySlots || '黑道時段'} 情緒化反應。`
+            : `衝動做重大決定、正面硬碰硬爭執、高風險財務操作。`,
+          decisionTip: `建議將重要會議、聯絡與財務處理安排在 ${goodDaySlots || '辰、巳吉時'}；遇到 ${badDaySlots || '黑道慎行時段'} 則放慢腳步、預留緩衝。`
+        };
+      }
+
+      function getHourActionAdvice(spiritName) {
+        const adviceMap = {
+          '青龍': '貴人相助，適合啟動任務、提案與關鍵溝通。',
+          '明堂': '思路澄明，利於公開對談、協商整合與決策。',
+          '金匱': '財庫穩固，適宜財務盤點、合約檢視與資源配置。',
+          '天德': '氣場和順，適合排解疑難、修復關係與推進正事。',
+          '玉堂': '文昌清貴，利於文件歸檔、深度思考與策略規劃。',
+          '司命': '掌控度高，適合收尾總結、定案拍板與日程安排。',
+          '天刑': '易生口舌是非，溝通宜簡明扼要，避免情緒爭辯。',
+          '朱雀': '訊息雜亂，注意文書細節核對，防範誤傳或摩擦。',
+          '白虎': '壓力感較重，交通移動與操作事務務必專注謹慎。',
+          '天牢': '氣場偏滯，不宜強行突破，適合例行事務與靜心。',
+          '玄武': '易有變數隱憂，避免大額財務調度，宜早作休憩。',
+          '勾陳': '事務易受牽絆，保持耐心按部就班，切忌急躁冒進。'
+        };
+        return adviceMap[spiritName] || '依循時辰節奏穩健行事。';
+      }
+
+      // ==========================================
+      // 4. UI 渲染
+      // ==========================================
+      function renderApp() {
+        const data = computeDailyData(state.selectedDateStr);
+        const yesterdayStr = shiftDate(state.todayStr, -1);
+        const tomorrowStr = shiftDate(state.todayStr, 1);
+
+        // 更新「昨天 / 今天 / 明天」按鈕高亮狀態
+        const navMap = [
+          { id: 'btnYesterday', active: state.selectedDateStr === yesterdayStr },
+          { id: 'btnToday', active: state.selectedDateStr === state.todayStr },
+          { id: 'btnTomorrow', active: state.selectedDateStr === tomorrowStr }
+        ];
+        navMap.forEach(({ id, active }) => {
+          const btn = document.getElementById(id);
+          if (active) {
+            btn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-celestial-950 shadow transition cursor-pointer';
+          } else {
+            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition cursor-pointer';
+          }
+        });
+
+        // 更新相對日期標籤
+        const relTag = document.getElementById('relativeDayTag');
+        if (state.selectedDateStr === state.todayStr) {
+          relTag.textContent = '今日即時基準';
+          relTag.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        } else if (state.selectedDateStr === yesterdayStr) {
+          relTag.textContent = '昨日回顧';
+          relTag.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700';
+        } else if (state.selectedDateStr === tomorrowStr) {
+          relTag.textContent = '明日預覽';
+          relTag.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-400/30';
+        } else {
+          relTag.textContent = '指定日期推算';
+          relTag.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-400/30';
+        }
+
+        // 1. Hero 主視覺更新
+        document.getElementById('heroDateHeading').textContent = data.displayDate;
+        document.getElementById('heroLunarBadge').textContent = data.lunarLabel;
+        document.getElementById('heroGanZhiLine').textContent = `${data.yearGanZhi}年 ・ ${data.monthGanZhi}月 ・ ${data.dayGanZhi}日（${data.naYin}）`;
+        document.getElementById('heroOneLineSummary').textContent = data.content.summary;
+        document.getElementById('heroScoreNumber').textContent = data.scores.total;
+        document.getElementById('heroTierBadge').textContent = data.content.tierBadge;
+
+        // 圓環進度 (2 * PI * 50 = 314.16)
+        const circumference = 314.16;
+        const offset = circumference - (data.scores.total / 100) * circumference;
+        document.getElementById('heroScoreRing').style.strokeDashoffset = offset.toFixed(2);
+
+        // 曆法 6 格指標
+        document.getElementById('metaJianChu').textContent = `${data.jianChu}日・${data.daySpirit.name}（${data.daySpirit.good ? '黃道' : '黑道'}）`;
+        document.getElementById('metaStarMansion').textContent = `${data.mansion.name}（${data.mansion.luck}）`;
+        document.getElementById('metaChongSha').textContent = data.clashText;
+        document.getElementById('metaWealthDir').textContent = data.dirs.wealth;
+        document.getElementById('metaJoyDir').textContent = data.dirs.joy;
+        document.getElementById('metaFortuneDir').textContent = data.dirs.fortune;
+
+        // 2. 三維度能量條與白話解析
+        const hourBadge = document.getElementById('birthHourActiveBadge');
+        if (state.birthHour !== 'unknown') {
+          hourBadge.textContent = `已套用 ${state.birthHour}時 校正`;
+          hourBadge.classList.remove('hidden');
+        } else {
+          hourBadge.classList.add('hidden');
+        }
+
+        const dims = [
+          { title: '干支五行互動', weight: '40%', score: data.scores.s1, color: 'from-amber-500 to-amber-300', text: data.content.dim1Text },
+          { title: '建除與黃道節奏', weight: '30%', score: data.scores.s2, color: 'from-sky-500 to-sky-300', text: data.content.dim2Text },
+          { title: '時辰與行動適配', weight: '30%', score: data.scores.s3, color: 'from-emerald-500 to-emerald-300', text: data.content.dim3Text }
+        ];
+
+        document.getElementById('dimensionsList').innerHTML = dims.map(d => `
+          <div class="glass-sub rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-slate-100">${d.title}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">權重 ${d.weight}</span>
+              </div>
+              <span class="text-base font-extrabold font-mono text-amber-300">${d.score} <span class="text-xs font-normal text-slate-400">分</span></span>
+            </div>
+            <div class="w-full h-2 bg-celestial-950 rounded-full overflow-hidden border border-slate-800">
+              <div class="h-full bg-gradient-to-r ${d.color} rounded-full bar-fill" style="width: ${d.score}%"></div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${d.text}</p>
+          </div>
+        `).join('');
+
+        // 3. 今日宜忌與決策提醒
+        document.getElementById('almanacSuitable').textContent = data.content.suitable;
+        document.getElementById('almanacAvoid').textContent = data.content.avoid;
+        document.getElementById('dailyDecisionTip').textContent = data.content.decisionTip;
+
+        // 4. 十二時辰即時時間軸
+        renderHoursGrid(data);
+      }
+
+      function renderHoursGrid(data) {
+        const { hour: curH, minuteStr } = getTaipeiTimeParts();
+        document.getElementById('liveClockBadge').textContent = `台北現在 ${String(curH).padStart(2, '0')}:${minuteStr}`;
+        const isViewingToday = state.selectedDateStr === state.todayStr;
+
+        document.getElementById('hoursTimelineGrid').innerHTML = data.hours.map(h => {
+          const isNowSlot = isViewingToday && (
+            h.branch === '子' ? (curH === 23 || curH === 0) : (curH >= h.start && curH < h.end)
+          );
+
+          const cardClass = isNowSlot
+            ? 'border-sky-400 bg-sky-950/45 ring-2 ring-sky-400/50 shadow-lg'
+            : h.isGood
+              ? 'border-amber-500/30 bg-celestial-900/75'
+              : 'border-slate-800/90 bg-celestial-950/60 opacity-85';
+
+          const badgeHtml = h.isGood
+            ? '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">黃道吉時</span>'
+            : '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700">黑道慎行</span>';
+
+          return `
+            <div class="rounded-xl p-3.5 border transition flex flex-col justify-between gap-2 ${cardClass}">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-bold text-white">${h.label}</span>
+                    <span class="text-xs font-mono text-slate-400">(${h.hourGanZhi})</span>
+                  </div>
+                  ${badgeHtml}
+                </div>
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="font-mono text-slate-400">${h.range}</span>
+                  <span class="font-semibold ${h.isGood ? 'text-amber-200' : 'text-slate-300'}">${h.spiritName}</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">${h.advice}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                ${isNowSlot ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400 text-celestial-950">● 現在所處時辰</span>' : ''}
+                ${h.isBirthMatch ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40">本命時辰共鳴</span>' : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==========================================
+      // 5. 互動事件與分享功能
+      // ==========================================
+      function showToast(text) {
+        const banner = document.getElementById('toastBanner');
+        document.getElementById('toastMessage').textContent = text;
+        banner.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 3000);
+      }
+
+      function initEvents() {
+        const picker = document.getElementById('datePicker');
+        picker.value = state.selectedDateStr;
+
+        // 昨天 / 今天 / 明天快速切換
+        document.getElementById('btnYesterday').addEventListener('click', () => {
+          state.selectedDateStr = shiftDate(state.todayStr, -1);
+          picker.value = state.selectedDateStr;
+          renderApp();
+        });
+
+        document.getElementById('btnToday').addEventListener('click', () => {
+          state.todayStr = getTaipeiTodayStr();
+          state.selectedDateStr = state.todayStr;
+          picker.value = state.selectedDateStr;
+          renderApp();
+        });
+
+        document.getElementById('btnTomorrow').addEventListener('click', () => {
+          state.selectedDateStr = shiftDate(state.todayStr, 1);
+          picker.value = state.selectedDateStr;
+          renderApp();
+        });
+
+        picker.addEventListener('change', (e) => {
+          if (e.target.value) {
+            state.selectedDateStr = e.target.value;
+            renderApp();
+          }
+        });
+
+        // 出生時辰抽屜（localStorage 記憶）
+        const drawer = document.getElementById('birthHourDrawer');
+        const selectHour = document.getElementById('selectBirthHour');
+        selectHour.value = state.birthHour;
+        if (state.birthHour !== 'unknown') {
+          document.getElementById('hourDrawerBtnLabel').textContent = `${state.birthHour}時基準`;
+        }
+
+        document.getElementById('btnToggleHourDrawer').addEventListener('click', () => {
+          drawer.classList.toggle('hidden');
+        });
+
+        document.getElementById('btnCloseHourDrawer').addEventListener('click', () => {
+          drawer.classList.add('hidden');
+        });
+
+        selectHour.addEventListener('change', (e) => {
+          state.birthHour = e.target.value;
+          localStorage.setItem(STORAGE_KEY_HOUR, state.birthHour);
+          document.getElementById('hourDrawerBtnLabel').textContent =
+            state.birthHour === 'unknown' ? '出生時辰' : `${state.birthHour}時基準`;
+          renderApp();
+          showToast(state.birthHour === 'unknown' ? '已恢復前三柱預設基準' : `已記憶出生時辰（${state.birthHour}時），每日自動套用`);
+        });
+
+        // 一鍵分享今日運勢摘要與網址（相容 iframe 環境）
+        document.getElementById('btnShareToday').addEventListener('click', () => {
+          const data = computeDailyData(state.selectedDateStr);
+          const shareText = `【今日星命運勢】${data.displayDate}（${data.lunarLabel}・${data.dayGanZhi}日）\n綜合運勢：${data.scores.total} 分（${data.content.tierBadge}）\n今日總結：${data.content.summary}\n查看完整時辰與宜忌：${window.location.href}`;
+          const ta = document.createElement('textarea');
+          ta.value = shareText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('已複製今日運勢摘要與網址，可直接貼上分享！');
+          } catch (err) {
+            showToast('請從瀏覽器網址列複製連結分享');
+          }
+          document.body.removeChild(ta);
+        });
+
+        // 每分鐘自動更新台北時間與當前時辰高亮
+        setInterval(() => {
+          const latestToday = getTaipeiTodayStr();
+          if (latestToday !== state.todayStr) {
+            const wasOnToday = state.selectedDateStr === state.todayStr;
+            state.todayStr = latestToday;
+            if (wasOnToday) {
+              state.selectedDateStr = latestToday;
+              picker.value = latestToday;
+            }
+          }
+          renderApp();
+        }, 60000);
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initEvents();
+        renderApp();
+      });
+    })();
+  </script>
+</body>
+</html>
